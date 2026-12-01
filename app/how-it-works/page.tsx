@@ -304,7 +304,7 @@ import { track, identify, setGoal } from 'dealmemory'`}</Code>
                   ['GET /api/v1/journeys', 'All user journeys with diagnoses.'],
                   ['GET /api/v1/events/recent', 'Recent events.'],
                   ['GET /api/v1/ai/ask?projectId=xxx&question=...', 'Ask the AI copilot a question.'],
-                  ['POST /api/v1/demo/reset', 'Resets demo data.'],
+                  ['POST /api/v1/demo/simulate', 'Seeds a sample user journey for the demo.'],
                 ].map(([r, d]) => (
                   <tr key={r}>
                     <td className="whitespace-nowrap p-3 font-mono text-[12px] text-ink">{r}</td>

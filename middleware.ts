@@ -9,7 +9,6 @@ const PUBLIC_PAGE_PATHS = new Set<string>([
   '/auth/signin',
   '/login',
   '/signup',
-  '/demo',
   '/docs',
   '/how-it-works',
   '/sdk',
@@ -27,7 +26,6 @@ const PROTECTED_PAGE_PREFIXES = [
   '/events',
   '/settings',
   '/billing',
-  '/dashboard',
 ];
 
 export async function middleware(req: NextRequest) {

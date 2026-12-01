@@ -202,11 +202,11 @@ DEALMEMORY_API_KEY=pk_live_your_project_key`}</code>
                 </p>
               </div>
               <Link
-                href="/demo"
+                href="/overview"
                 className="flex shrink-0 items-center gap-1.5 rounded-lg border border-ink bg-ink px-4 py-2 text-xs font-medium text-white hover:bg-ink/90"
               >
                 <Play size={13} />
-                Open demo
+                Open console
               </Link>
             </div>
           </section>

@@ -128,18 +128,26 @@ Checks whether the current workspace has active event ingestion, recent activity
 ### List Workspace Keys
 
 ```http
-GET /api/keys
+GET /api/projects/keys/list?projectId=...
 ```
 
-Returns public `pk_live_...` keys associated with the authenticated user's workspace.
+Returns public `pk_live_...` keys associated with the authenticated user's project.
 
 ### Create Public Key
 
 ```http
-POST /api/keys
+POST /api/projects/keys/create
 ```
 
-Generates a new public project key for client ingestion.
+Generates a new public project key for client ingestion. Body: `{ "projectId": "...", "kind": "pk_live" }`.
+
+### Revoke Key
+
+```http
+POST /api/projects/keys/revoke
+```
+
+Revokes a project key so it can no longer ingest events.
 
 #### Response Example
 
