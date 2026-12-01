@@ -245,5 +245,23 @@ DATABASE_URL="postgresql://postgres:postgres@localhost:5432/dealmemory" npx tsx 
 - **Fix**: Verify PostgreSQL is accepting connections with `psql "$DATABASE_URL"` and confirm network routing.
 
 ### `CORS Error on /api/v1/events/batch`
-- **Cause**: Browser telemetry is originating from a domain not present in `SDK_CORS_ORIGINS`.
-- **Fix**: Add your client application domain (e.g. `https://app.example.com`) to `SDK_CORS_ORIGINS` in your server `.env`.
+- **Cause**: Browser telemetry is originating from a domain not present in `SDK_CORS_ORIGINS`, or the SDK is still pointing at the hosted default (`https://dealmemory.vercel.app/api`) instead of your own host.
+- **Fix**: Add your client application domain (e.g. `https://app.example.com`) to `SDK_CORS_ORIGINS` in your server `.env`, and set `DEALMEMORY_API_URL` to your own ingestion base (e.g. `https://your-host.com/api`). The app's own origin is allowed automatically; only *other* origins need listing.
+
+### Connected, but no events are captured
+Work through these in order — each one fails silently by design:
+
+1. **No SDK key** → `import 'dealmemory/auto'` no-ops and only logs `[DealMemory] no API key found`. Set **both** `DEALMEMORY_API_KEY` (server) and `NEXT_PUBLIC_DEALMEMORY_API_KEY` (browser bundle) in `.env` and restart the dev server.
+2. **Key not in the database / revoked / wrong type** → the flush gets `401` and logs `AgentLens dropped invalid batch 401 {"error":"Invalid project API key."}`. Generate a fresh `pk_live_...` key at **Settings → API keys**; a `sk_live_...` key is rejected for browser ingest.
+3. **CORS** → the browser blocks the POST; the flush logs `AgentLens dropped invalid batch 0` (or a network error). Fix `SDK_CORS_ORIGINS` / `DEALMEMORY_API_URL` as above.
+4. **Signed out** → `/events` and `/overview` read data by *session*, not by key. If you are not signed in, `projectScope` returns no project and the dashboards show zero even though events exist.
+5. **Invalid events** → the server rejects a whole batch (`400`) on: `occurredAt` more than 24h in the future, a property key matching `password|token|secret|message|text|value`, more than 20 properties, or more than 4 KB of properties. Auto-captured clicks send `label` (renamed from the forbidden `text`) so they pass.
+
+### Confirm end-to-end quickly
+```bash
+# Replace with a real pk_live_ key from Settings -> API keys
+curl -X POST 'http://localhost:3000/api/v1/events/batch' \
+  -H 'Content-Type: application/json' \
+  -H 'x-project-key: pk_live_REAL_KEY' \
+  -d '{"events":[{"id":"test-001","projectKey":"pk_live_REAL_KEY","name":"trial_started","userId":"user_1","anonymousId":"anon_1","sessionId":"sess_1","occurredAt":"'$(date -u +%Y-%m-%dT%H:%M:%SZ)'","properties":{"plan":"trial"}}]}'
+# Expect: {"ok":true,"accepted":1,...}. Then open /events while signed in to the owning workspace.

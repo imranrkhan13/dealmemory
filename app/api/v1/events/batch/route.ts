@@ -29,11 +29,21 @@ function corsHeaders(req?: NextRequest) {
     .filter(Boolean);
   const allowed = new Set([...Array.from(localOrigins), ...configured]);
   const origin = req?.headers.get('origin') ?? '';
+  // Same-origin browser requests send an Origin header equal to the app's own
+  // host. Those must be allowed too, otherwise the in-app SDK cannot flush.
+  const selfOrigin = req ? new URL(req.url).origin : '';
+
+  const isAllowed = Boolean(origin) && (allowed.has(origin) || origin === selfOrigin);
 
   return {
-    ...(origin && allowed.has(origin) ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {}),
+    // Always vary on Origin so caches never serve one origin's CORS decision to another.
+    Vary: 'Origin',
+    ...(isAllowed ? { 'Access-Control-Allow-Origin': origin } : {}),
+    // The SDK sends the project key in a custom header, so the preflight is only
+    // usable if these headers are advertised on the actual response too.
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, x-project-key',
+    'Access-Control-Max-Age': '86400',
   };
 }
 
