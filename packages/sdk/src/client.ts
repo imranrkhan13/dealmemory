@@ -82,7 +82,7 @@ export class AgentLens {
     const projectKey = (options.projectKey ?? readEnv(...KEY_ENV_VARS) ?? '').trim();
     if (!projectKey) {
       throw new Error(
-        `DealMemory: no API key found. Add DEALMEMORY_API_KEY=pk_live_... to your .env, then run \`npx dealmemory install\`.`
+        `DealMemory: no API key found. Add DEALMEMORY_API_KEY=pk_live_... (and NEXT_PUBLIC_DEALMEMORY_API_KEY for browser builds) to your .env, then run \`npx dealmemory install\`.`
       );
     }
     this.options = {
@@ -124,14 +124,26 @@ export class AgentLens {
 
   track(name: string, properties: ActivationProperties = {}) {
     if (this.options.privacy?.blockedEvents?.includes(name)) return;
+    // Reserved keys + free-text keys the server schema rejects. The server drops
+    // any event carrying these (400), so we must strip or rename them here.
+    // "message"/"text" remain real values but under non-reserved keys: the server
+    // rejects the whole event on a reserved *key*, not on reserved content.
+    const RENAMED_KEYS: Record<string, string> = {
+      text: 'label',
+      message: 'errorMessage',
+      value: 'amount',
+    };
     const safe = Object.fromEntries(
-      Object.entries(properties).slice(0, 20).filter(([key, value]) =>
-        key.length <= 80 &&
-        (typeof value !== 'string' || value.length <= 500) &&
-        !/password|token|secret|message|text|value/i.test(key) &&
-        ['string', 'number', 'boolean'].includes(typeof value) &&
-        (typeof value !== 'string' || !containsCredential(value))
-      )
+      Object.entries(properties)
+        .slice(0, 20)
+        .map(([key, value]) => [RENAMED_KEYS[key.toLowerCase()] ?? key, value] as const)
+        .filter(([key, value]) =>
+          key.length <= 80 &&
+          (typeof value !== 'string' || value.length <= 500) &&
+          !/password|token|secret|message|text|value/i.test(key) &&
+          ['string', 'number', 'boolean'].includes(typeof value) &&
+          (typeof value !== 'string' || !containsCredential(value))
+        )
     ) as ActivationProperties;
     const event: QueuedEvent = { id: createId(), projectKey: this.options.projectKey, name, userId: this.userId, anonymousId: this.anonymousId, sessionId: this.sessionId, occurredAt: new Date().toISOString(), properties: safe };
     if (this.options.privacy?.capturePageUrl !== false && typeof location !== 'undefined') event.url = this.pageUrl(location.href);
@@ -167,7 +179,10 @@ export class AgentLens {
         console.warn('AgentLens dropped conflicting events',conflicts.size);
       } else if([400,401,403,413].includes(response.status)) {
         this.queue=this.queue.filter(e=>!batch.some(b=>b.id===e.id));
-        console.warn('AgentLens dropped invalid batch',response.status);
+        // 4xx is terminal: the batch will never succeed as-is. Surface the reason
+        // so operators can fix the key/CORS/config instead of guessing why the
+        // dashboard stays empty. Cross-origin CORS failures surface here too.
+        console.warn('AgentLens dropped invalid batch', response.status, await response.text().catch(()=>''));
       } else if(!response.ok) throw new Error(`HTTP ${response.status}`);
       else this.queue=this.queue.filter(e=>!batch.some(b=>b.id===e.id));
       this.failures=0;this.retryAt=0;
