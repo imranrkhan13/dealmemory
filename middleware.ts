@@ -22,6 +22,8 @@ const PUBLIC_API_PREFIXES = [
 
 const PROTECTED_PAGE_PREFIXES = [
   '/overview',
+  '/insights',
+  '/funnels',
   '/journeys',
   '/events',
   '/settings',

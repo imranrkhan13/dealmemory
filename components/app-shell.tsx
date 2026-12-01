@@ -18,6 +18,8 @@ import {
   ExternalLink,
   PanelLeftClose,
   PanelLeftOpen,
+  BarChart3,
+  Filter,
 } from 'lucide-react';
 import { usePlan } from '@/components/use-plan';
 
@@ -102,6 +104,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const isConsoleRoute =
     pathname?.startsWith('/overview') ||
+    pathname?.startsWith('/insights') ||
+    pathname?.startsWith('/funnels') ||
     pathname?.startsWith('/events') ||
     pathname?.startsWith('/journeys') ||
     pathname?.startsWith('/settings') ||
@@ -232,6 +236,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   /* ── Console layout ──────────────────────────────────────────────── */
   const navItems = [
     { label: 'Overview', href: '/overview', icon: Home, active: pathname === '/overview' || pathname === '/dashboard' },
+    { label: 'Trends', href: '/insights', icon: BarChart3, active: pathname === '/insights' },
+    { label: 'Funnels', href: '/funnels', icon: Filter, active: pathname === '/funnels' },
     { label: 'Customer Journeys', href: '/journeys', icon: Users, active: pathname?.startsWith('/journeys') },
     { label: 'Live Events', href: '/events', icon: Zap, active: pathname === '/events' },
     { label: 'API Keys & Setup', href: '/settings', icon: KeyRound, active: pathname === '/settings' },

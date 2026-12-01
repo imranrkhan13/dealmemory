@@ -47,6 +47,7 @@ Visit [http://localhost:3000](http://localhost:3000):
 | [**Client SDK & Integration Guide**](docs/SDK-GUIDE.md) | TypeScript, Python, cURL, standard milestone catalog, edge privacy redaction, and offline queues. |
 | [**API Reference**](docs/API-REFERENCE.md) | Batch ingestion endpoints, idempotency, keys API, Dodo Payments, and webhooks. |
 | [**Console User Guide**](docs/CONSOLE-GUIDE.md) | Walkthrough of the Supermemory-style dashboard, metric cards, 30-day timeline charts, and journeys. |
+| [**Roadmap**](docs/ROADMAP.md) | How DealMemory becomes "PostHog, but easier" — phased plan and principles. |
 
 ---
 
