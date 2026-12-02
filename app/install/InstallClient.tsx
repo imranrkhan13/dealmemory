@@ -167,7 +167,7 @@ DEALMEMORY_API_KEY=pk_live_your_project_key`}</code>
             </pre>
 
             <p className="mt-4 text-[13px]">
-              <code className="font-mono text-[12.5px]">import 'dealmemory/auto'</code> starts the shared client
+              <code className="font-mono text-[12.5px]">{`import 'dealmemory/auto'`}</code> starts the shared client
               from your environment. It captures page views, clicks, form submissions, and session starts by
               default, and it never throws into your app if the key is missing.
             </p>
@@ -202,11 +202,11 @@ DEALMEMORY_API_KEY=pk_live_your_project_key`}</code>
                 </p>
               </div>
               <Link
-                href="/demo"
+                href="/overview"
                 className="flex shrink-0 items-center gap-1.5 rounded-lg border border-ink bg-ink px-4 py-2 text-xs font-medium text-white hover:bg-ink/90"
               >
                 <Play size={13} />
-                Open demo
+                Open console
               </Link>
             </div>
           </section>

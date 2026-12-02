@@ -17,7 +17,27 @@ export { events, ingest } from './event-store';
 export * from './customer-memory';
 
 // Predictive analytics
-export { predictConversionProbability, discoverFunnels, identifyAtRiskUsers, predictNextAction, behavioralClustering } from "./predictive-analytics";
+export {
+  predictConversionProbability,
+  discoverFunnels,
+  identifyAtRiskUsers,
+  predictNextAction,
+  behavioralClustering,
+  buildUserPredictionSummary,
+  analyzeProject,
+  buildProjectModel,
+} from "./predictive-analytics";
+export type {
+  ConversionPrediction,
+  ConversionFactors,
+  AtRiskUser,
+  DiscoveredFunnel,
+  NextActionPrediction,
+  BehavioralCluster,
+  PredictionSummary,
+  UserFeatures,
+  ProjectModel,
+} from "./predictive-analytics";
 
 export type Journey = {
   userId: string;

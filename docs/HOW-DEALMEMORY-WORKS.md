@@ -148,20 +148,11 @@ Returns comprehensive predictive analytics for a project:
 
 ### `GET /api/v1/journeys` — Returns all user journeys with diagnoses
 ### `GET /api/v1/events/recent` — Returns recent events
-### `POST /api/v1/demo/reset` — Resets demo data
+### `POST /api/v1/demo/simulate` — Seeds a sample user journey for the demo
 
 ## 5. Intelligence Dashboard
 
-The `components/intelligence-dashboard.tsx` displays:
-
-- **Conversion probability badges** for all users (green > 60%, yellow 30-60%, red < 30%)
-- **At-risk users list** with probability, inactivity hours, and recommended next actions
-- **Next-action predictions** for the top 3 at-risk users
-- **Automatic funnel discovery** — the most common conversion path with conversion rate
-- **Behavioral clusters** — user segments (Explorers, Creators, Friction Stall, Activated, General)
-- **Classic funnel visualization** with stage counts and percentages
-- **Blocker analysis** — GitHub auth is the largest blocker
-- **User journey table** with current stage, last event, time inactive, blocker, and recommendation
+The Overview and Journeys pages surface the same intelligence: conversion probability, at-risk users, next-action predictions, discovered funnels, behavioral clusters, blocker analysis, and per-user journeys with current stage, last event, inactivity, blocker, and recommendation.
 
 ## 6. AI Copilot Synthesis
 

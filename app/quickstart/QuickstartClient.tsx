@@ -133,11 +133,11 @@ dm.firstValueReached({ repo: 'org/repo-main' });`;
               {loading ? 'Seeding…' : trialUser ? 'Seeded' : 'Create trial user'}
             </button>
             <Link
-              href="/demo"
+              href="/overview"
               className="inline-flex items-center gap-2 rounded-lg border border-line bg-white px-4 py-2 text-sm text-ink hover:bg-paper"
             >
               <Terminal size={14} />
-              Open guided demo
+              Open console
             </Link>
           </div>
 
