@@ -249,31 +249,35 @@ import { track, identify, setGoal } from 'dealmemory'`}</Code>
             </p>
           </Box>
           <p className="mt-3">
-            These are rule-based scores built from user behavior. They are estimates from your own event data,
-            not a trained machine-learning model. With only a few users they are rough.
+            Every predictor is async and they all read from one project snapshot, so scoring your whole user base
+            is a single pass over your events — not one query per user. The conversion score is a small logistic
+            regression trained live on your own labelled users (converted vs not) across behaviour features such
+            as log event volume, active days, friction and milestone ratios, recency and cadence. With too few
+            labelled users it falls back to a transparent prior, so the numbers degrade gracefully instead of
+            guessing. All scores are estimates from your own event data and stay rough with only a few users.
           </p>
           <p className="mt-4 font-medium text-ink">The technical version: <C>lib/predictive-analytics.ts</C></p>
           <ul className="mt-2 list-disc space-y-2 pl-5">
             <li>
-              <C>predictConversionProbability(userId, projectId)</C> - a score from 0.0 to 1.0 using behavior
-              patterns, time in state, friction ratio, milestone ratio and recent activity. It lists positive and
-              negative factors and a confidence level (high, medium or low).
+              <C>predictConversionProbability(userId, projectId)</C> - a score from 0.0 to 1.0 from the trained
+              model, with positive and negative factors and a confidence level (high, medium or low).
             </li>
             <li>
               <C>discoverFunnels(projectId, minSupport)</C> - finds the most common 3-step paths in real user
-              sequences, plus where people drop off. No funnel names are hard-coded.
+              sequences, with per-step cumulative conversion and the biggest drop-off. No funnel names are hard-coded.
             </li>
             <li>
               <C>identifyAtRiskUsers(projectId, threshold)</C> - users below the threshold (default 0.3), with
-              last action, hours inactive and a recommendation.
+              last action, hours inactive, progress and a recommendation.
             </li>
             <li>
-              <C>predictNextAction(userId, projectId)</C> - guesses the next action by comparing with users who
-              started the same way. Returns the action, probability, number of similar users and the reason.
+              <C>predictNextAction(userId, projectId)</C> - blends the project-wide transition distribution with
+              the next actions of the most behaviourally similar users. Returns the action, probability, number of
+              similar users and the reasoning.
             </li>
             <li>
-              <C>behavioralClustering(projectId, k)</C> - groups users into Explorers (browsing), Creators
-              (setting things up), Friction Stall (hit errors), Activated (very engaged) and General (mixed).
+              <C>behavioralClustering(projectId, k)</C> - k-means over behaviour features, labelled by profile:
+              Activated Movers, Friction-Blocked, Gone Quiet, Early Evaluators, or a generic Segment.
             </li>
             <li>
               <C>buildUserPredictionSummary(userId, projectId)</C> - one compact summary: probability, at-risk
