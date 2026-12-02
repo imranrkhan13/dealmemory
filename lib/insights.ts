@@ -136,10 +136,10 @@ export async function funnel(
     perUser.get(r.trialUserId)!.push({ name: r.name, t: r.occurredAt.getTime() });
   }
 
-  const stepIndex = new Map(steps.map((s, i) => [s, i]));
+  const stepIndex = new Map<string, number>(steps.map((s, i) => [s, i] as [string, number]));
   const counts = new Array(steps.length).fill(0);
 
-  for (const events of perUser.values()) {
+  for (const events of Array.from(perUser.values())) {
     let cursor = 0; // next step required
     for (const e of events) {
       const idx = stepIndex.get(e.name);

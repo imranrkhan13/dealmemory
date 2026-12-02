@@ -167,7 +167,7 @@ DEALMEMORY_API_KEY=pk_live_your_project_key`}</code>
             </pre>
 
             <p className="mt-4 text-[13px]">
-              <code className="font-mono text-[12.5px]">import 'dealmemory/auto'</code> starts the shared client
+              <code className="font-mono text-[12.5px]">{`import 'dealmemory/auto'`}</code> starts the shared client
               from your environment. It captures page views, clicks, form submissions, and session starts by
               default, and it never throws into your app if the key is missing.
             </p>

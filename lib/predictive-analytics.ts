@@ -486,7 +486,7 @@ export async function predictNextAction(userId: string, projectId: string): Prom
   const similarUsers = neighbours.filter((n) => n.d < 0.5).length;
 
   const blended = new Map<string, number>();
-  for (const [name, weight] of globalDist ?? new Map<string, number>()) blended.set(name, weight);
+  for (const [name, weight] of Array.from(globalDist ?? new Map<string, number>())) blended.set(name, weight);
   for (const n of neighbours) {
     const idx = n.u.prefix.lastIndexOf(lastEvent);
     if (idx >= 0 && idx + 1 < n.u.prefix.length) {
@@ -498,7 +498,7 @@ export async function predictNextAction(userId: string, projectId: string): Prom
   let bestNext = '';
   let bestScore = 0;
   let totalScore = 0;
-  for (const [name, score] of blended) {
+  for (const [name, score] of Array.from(blended)) {
     totalScore += score;
     if (score > bestScore) {
       bestScore = score;
@@ -532,7 +532,7 @@ function sequenceDistance(a: string[], b: string[]): number {
   const setA = new Set(a);
   const setB = new Set(b);
   let inter = 0;
-  for (const x of setA) if (setB.has(x)) inter++;
+  for (const x of Array.from(setA)) if (setB.has(x)) inter++;
   const union = setA.size + setB.size - inter;
   const jaccard = union > 0 ? inter / union : 0;
 
